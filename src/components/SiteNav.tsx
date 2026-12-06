@@ -11,17 +11,18 @@ import { cn } from "@/lib/utils";
 export const SiteNav = () => {
   return (
     <header
-      className="pointer-events-none fixed inset-x-0 z-50 flex justify-center px-2 sm:px-3"
+      className="pointer-events-none fixed inset-x-0 z-50 flex justify-center"
       style={{ top: "calc(env(safe-area-inset-top, 0px) + 0.75rem)" }}
     >
-      <div
-        className={cn(
-          "pointer-events-auto flex max-w-[calc(100vw-1rem)] items-center gap-0.5 rounded-full border border-border/70 sm:gap-1",
-          "bg-background/70 px-1.5 py-1 shadow-elev-md backdrop-blur-xl sm:px-2 sm:py-1.5",
-          "supports-[backdrop-filter]:bg-background/55",
-          "transition-all duration-500 ease-out-expo",
-        )}
-      >
+      <div className="container-wide pointer-events-none flex justify-start">
+        <div
+          className={cn(
+            "pointer-events-auto flex max-w-full items-center gap-0.5 rounded-lg border border-border/70 sm:gap-1",
+            "bg-background/70 px-1.5 py-1 shadow-elev-md backdrop-blur-xl sm:px-2 sm:py-1.5",
+            "supports-[backdrop-filter]:bg-background/55",
+            "transition-colors duration-300",
+          )}
+        >
         {/* Left: page links */}
         <nav className="flex items-center">
           {NAV.map((item) => (
@@ -31,7 +32,7 @@ export const SiteNav = () => {
               end={item.href === "/"}
               className={({ isActive }) =>
                 cn(
-                  "group relative inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[13px] font-medium transition-colors duration-300 sm:gap-1.5 sm:px-3 sm:text-sm",
+                  "group relative inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-colors duration-300 sm:gap-1.5 sm:px-3 sm:text-sm",
                   isActive
                     ? "text-foreground"
                     : "text-muted-foreground hover:text-foreground",
@@ -72,7 +73,7 @@ export const SiteNav = () => {
             title="MCP guide"
             className={({ isActive }) =>
               cn(
-                "inline-flex h-8 w-8 items-center justify-center rounded-full transition-all duration-300 hover:bg-secondary hover:text-foreground",
+                "inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors duration-200 hover:bg-secondary hover:text-foreground",
                 isActive ? "text-foreground" : "text-muted-foreground",
               )
             }

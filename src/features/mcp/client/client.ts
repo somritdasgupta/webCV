@@ -45,6 +45,13 @@ export interface McpCheckResult {
   totalMs: number;
 }
 
+export interface McpProgressEvent {
+  stage: string;
+  status: "running" | "passed" | "failed" | "warning";
+  detail: string;
+  elapsedMs?: number;
+}
+
 interface RpcOk<T> {
   result: T;
   sessionId: string | null;
@@ -132,16 +139,22 @@ const step = (
  * Full health check: reachability -> initialize handshake -> tools/list.
  * Never throws; always resolves with a structured report.
  */
-export async function runMcpHealthCheck(endpoint: string): Promise<McpCheckResult> {
+export async function runMcpHealthCheck(
+  endpoint: string,
+  onProgress?: (event: McpProgressEvent) => void,
+): Promise<McpCheckResult> {
   const t0 = performance.now();
   const steps: McpCheckStep[] = [];
   let server: McpServerInfo | undefined;
   let instructions: string | undefined;
   let tools: McpToolInfo[] = [];
   let sessionId: string | null = null;
+  const report = (event: McpProgressEvent) => onProgress?.(event);
 
   // 1 + 2: initialize doubles as the reachability probe.
   const tInit = performance.now();
+  report({ stage: "Endpoint", status: "running", detail: `Sending initialize · protocol ${PROTOCOL_VERSION}` });
+  report({ stage: "Handshake", status: "running", detail: "Negotiating server capabilities" });
   try {
     const { result, sessionId: sid } = await rpc<{
       protocolVersion?: string;
@@ -155,6 +168,13 @@ export async function runMcpHealthCheck(endpoint: string): Promise<McpCheckResul
     sessionId = sid;
     server = result?.serverInfo;
     instructions = result?.instructions;
+    report({ stage: "Endpoint", status: "passed", detail: "MCP endpoint responded", elapsedMs: Math.round(performance.now() - tInit) });
+    report({
+      stage: "Handshake",
+      status: "passed",
+      detail: `${server?.title ?? server?.name ?? "server"} · protocol ${result?.protocolVersion ?? PROTOCOL_VERSION}`,
+      elapsedMs: Math.round(performance.now() - tInit),
+    });
     steps.push(step("reachable", "Endpoint reachable", true, "HTTP 200", tInit));
     steps.push(
       step(
@@ -168,28 +188,36 @@ export async function runMcpHealthCheck(endpoint: string): Promise<McpCheckResul
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     const network = /Failed to fetch|NetworkError|timed out/i.test(msg);
+    report({ stage: "Endpoint", status: network ? "failed" : "passed", detail: network ? msg : "HTTP response received", elapsedMs: Math.round(performance.now() - tInit) });
+    report({ stage: "Handshake", status: "failed", detail: msg, elapsedMs: Math.round(performance.now() - tInit) });
     steps.push(step("reachable", "Endpoint reachable", !network, network ? msg : "HTTP reached", tInit));
     steps.push(step("initialize", "Handshake", false, msg, tInit));
     return { ok: false, steps, tools, totalMs: Math.round(performance.now() - t0) };
   }
 
   // Notify the server the handshake completed (ignore transport-level noise).
+  report({ stage: "Session", status: "running", detail: "Sending initialized notification" });
   try {
     await rpc(endpoint, "notifications/initialized", {}, { sessionId, notification: true });
+    report({ stage: "Session", status: "passed", detail: "Initialization confirmed" });
   } catch {
-    /* optional per spec */
+    report({ stage: "Session", status: "warning", detail: "Notification unavailable; continuing with tool discovery" });
   }
 
   // 3: tool discovery.
   const tTools = performance.now();
+  report({ stage: "Tools", status: "running", detail: "Requesting tools/list" });
   try {
     const { result } = await rpc<{ tools?: McpToolInfo[] }>(endpoint, "tools/list", {}, { sessionId });
     tools = result?.tools ?? [];
+    report({ stage: "Tools", status: tools.length > 0 ? "passed" : "failed", detail: `${tools.length} tool${tools.length === 1 ? "" : "s"} advertised`, elapsedMs: Math.round(performance.now() - tTools) });
     steps.push(
       step("tools", "Tool discovery", tools.length > 0, `${tools.length} tool${tools.length === 1 ? "" : "s"} advertised`, tTools),
     );
   } catch (e) {
-    steps.push(step("tools", "Tool discovery", false, e instanceof Error ? e.message : String(e), tTools));
+    const message = e instanceof Error ? e.message : String(e);
+    report({ stage: "Tools", status: "failed", detail: message, elapsedMs: Math.round(performance.now() - tTools) });
+    steps.push(step("tools", "Tool discovery", false, message, tTools));
   }
 
   return {

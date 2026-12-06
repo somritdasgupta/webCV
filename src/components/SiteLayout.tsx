@@ -1,11 +1,30 @@
-import { ReactNode } from "react";
+import { ReactNode, useEffect } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { SiteNav } from "./SiteNav";
 import { useLocation } from "react-router-dom";
+import { BUNDLED_SETTINGS, useSiteSettings } from "@/lib/site-settings";
+import { hexToHslChannels } from "@/lib/site-settings-model";
 
 export const SiteLayout = ({ children }: { children: ReactNode }) => {
   const location = useLocation();
   const shouldReduceMotion = useReducedMotion();
+  const { data } = useSiteSettings();
+  const theme = data?.theme ?? BUNDLED_SETTINGS.theme;
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const primary = hexToHslChannels(theme.primary);
+    const secondary = hexToHslChannels(theme.secondary);
+    root.style.setProperty("--accent", primary);
+    root.style.setProperty("--accent-secondary", secondary);
+    root.style.setProperty(
+      "--gradient-accent",
+      theme.mode === "gradient"
+        ? `linear-gradient(135deg, hsl(${primary}) 0%, hsl(${secondary}) 100%)`
+        : `hsl(${primary})`,
+    );
+    root.dataset.siteThemeMode = theme.mode;
+  }, [theme.mode, theme.primary, theme.secondary]);
 
   return (
     <>

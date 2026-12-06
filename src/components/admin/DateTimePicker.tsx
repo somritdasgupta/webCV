@@ -209,7 +209,7 @@ export function DateTimePicker({
             type="button"
             onClick={() => applyPreset(p)}
             className={cn(
-              "inline-flex items-center justify-center gap-1 rounded-md border px-2.5 py-2 text-[11px] font-medium transition-colors sm:rounded-full sm:py-1",
+              "inline-flex items-center justify-center gap-1 rounded-md border px-2.5 py-2 text-[11px] font-medium transition-colors duration-150 sm:py-1",
               p.primary
                 ? "border-foreground bg-foreground text-background hover:opacity-90"
                 : "border-border bg-background text-muted-foreground hover:border-foreground/30 hover:text-foreground",

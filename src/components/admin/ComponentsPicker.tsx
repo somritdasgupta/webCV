@@ -61,7 +61,6 @@ export function ComponentsPicker({ open, onOpenChange, snippets, onInsert }: Pro
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Search components…"
-                autoFocus
                 className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground/60"
               />
               {q && (
@@ -96,7 +95,7 @@ export function ComponentsPicker({ open, onOpenChange, snippets, onInsert }: Pro
                 }}
                 className={cn(
                   "group flex min-h-16 flex-col justify-center gap-1 rounded-lg border border-border bg-background px-4 py-3 text-left transition-all",
-                  "hover:bg-surface-1 active:scale-[0.99]",
+                  "hover:bg-surface-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 )}
               >
                 <span className="text-sm font-medium text-foreground">{item.label}</span>

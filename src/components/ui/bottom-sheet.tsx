@@ -1,12 +1,10 @@
 /**
- * BottomSheet — responsive sheet with 3D depth on mobile:
+ * BottomSheet — responsive dialog with a stable, lightly layered surface:
  *   • Mobile/tablet: bottom sheet that dynamically caps at `maxHeightDvh`
  *     (default 75 % of the *visual* viewport, so it works with iOS Safari's
- *     collapsing chrome, Android nav bars, etc.). Uses vaul's
- *     `shouldScaleBackground` for a real 3D pushback, layered with an ambient
- *     drop shadow and a top highlight ring so the sheet reads as a physical
- *     surface floating above the page.
- *   • Desktop (md+): centered modal with soft scale-in.
+ *     collapsing chrome, Android nav bars, etc.). Background content stays
+ *     still to avoid visual jumps while the sheet opens.
+ *   • Desktop (md+): centered modal with a restrained fade.
  *
  * All close affordances are gestural — drag the handle, tap the scrim, or
  * press Esc. No corner X.
@@ -60,8 +58,8 @@ export function BottomSheet({
           <Dialog.Content
             className={cn(
               "fixed left-1/2 top-1/2 z-50 w-[min(94vw,var(--bs-mw))] -translate-x-1/2 -translate-y-1/2",
-              "overflow-hidden rounded-2xl border border-border bg-popover shadow-2xl",
-              "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95",
+              "overflow-hidden rounded-xl border border-border bg-popover shadow-elev-lg",
+              "duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0",
               className,
             )}
             style={{ ["--bs-mw" as string]: maxWidth }}
@@ -89,22 +87,17 @@ export function BottomSheet({
     );
   }
 
-  // Mobile bottom sheet: dynamic height, 3D perspective, top highlight.
+  // Mobile bottom sheet: dynamic height with a quiet, stable presentation.
   const mh = Math.max(30, Math.min(95, maxHeightDvh));
 
   return (
-    <Vaul.Root open={open} onOpenChange={onOpenChange} shouldScaleBackground>
+    <Vaul.Root open={open} onOpenChange={onOpenChange} shouldScaleBackground={false}>
       <Vaul.Portal>
-        {/* Scrim: heavy blur + radial darkening near the sheet reads as depth. */}
-        <Vaul.Overlay className="fixed inset-0 z-50 bg-black/75 backdrop-blur-[6px]" />
+        <Vaul.Overlay className="fixed inset-0 z-50 bg-background/65 backdrop-blur-sm" />
         <Vaul.Content
           className={cn(
             "fixed inset-x-0 bottom-0 z-50 flex flex-col",
-            "rounded-t-[28px] border-t border-border bg-popover",
-            // Ambient depth: broad soft shadow + a tight upward halo.
-            "shadow-[0_-30px_80px_-20px_rgba(0,0,0,0.65),0_-1px_0_0_hsl(var(--foreground)/0.06)_inset]",
-            // Top rim highlight for the "lit edge" of a floating panel.
-            "before:pointer-events-none before:absolute before:inset-x-6 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-foreground/25 before:to-transparent",
+            "rounded-t-xl border border-border/70 bg-popover shadow-elev-lg",
             className,
           )}
           style={{

@@ -30,6 +30,7 @@
     --muted-foreground: 0 0% 40%;
 
     --accent: 18 90% 55%;
+    --accent-secondary: 340 85% 55%;
     --sky: 199 89% 56%;
     --accent-foreground: 0 0% 100%;
 
@@ -54,7 +55,7 @@
 
     /* gradients */
     --gradient-fade: linear-gradient(180deg, hsl(var(--background)) 0%, hsl(var(--surface-1)) 100%);
-    --gradient-accent: linear-gradient(135deg, hsl(18 90% 55%) 0%, hsl(340 85% 55%) 100%);
+    --gradient-accent: linear-gradient(135deg, hsl(var(--accent)) 0%, hsl(var(--accent-secondary)) 100%);
 
     /* shadows */
     --shadow-sm: 0 1px 2px 0 hsl(0 0% 0% / 0.04);
@@ -95,6 +96,7 @@
     --muted-foreground: 40 5% 60%;
 
     --accent: 18 90% 60%;
+    --accent-secondary: 340 85% 60%;
     --sky: 199 89% 62%;
     --accent-foreground: 0 0% 6%;
 
@@ -115,7 +117,7 @@
     --surface-2: 0 0% 12%;
 
     --gradient-fade: linear-gradient(180deg, hsl(var(--background)) 0%, hsl(var(--surface-1)) 100%);
-    --gradient-accent: linear-gradient(135deg, hsl(18 90% 60%) 0%, hsl(340 85% 60%) 100%);
+    --gradient-accent: linear-gradient(135deg, hsl(var(--accent)) 0%, hsl(var(--accent-secondary)) 100%);
 
     --shadow-sm: 0 1px 2px 0 hsl(0 0% 0% / 0.4);
     --shadow-md: 0 4px 16px -4px hsl(0 0% 0% / 0.5);
@@ -301,8 +303,12 @@
   animation: ambient-1 38s ease-in-out infinite;
 }
 .ambient-smoke::after {
-  background: radial-gradient(50% 50% at 75% 65%, hsl(340 85% 60% / 0.26), transparent 70%);
+  background: radial-gradient(50% 50% at 75% 65%, hsl(var(--accent-secondary) / 0.26), transparent 70%);
   animation: ambient-2 46s ease-in-out infinite;
+}
+
+:root[data-site-theme-mode="solid"] .ambient-smoke {
+  display: none;
 }
 .ambient-smoke > span {
   background: radial-gradient(55% 55% at 50% 85%, hsl(220 90% 60% / 0.22), transparent 70%);

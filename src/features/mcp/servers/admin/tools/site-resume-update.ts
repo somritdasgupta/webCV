@@ -32,7 +32,16 @@ export default defineTool({
         });
       }
       const existing = await readFile(owner.token, SETTINGS_PATH);
-      const content = `${JSON.stringify({ resumeUrl: resume_url }, null, 2)}\n`;
+      let existingSettings: Record<string, unknown> = {};
+      try {
+        const parsed: unknown = existing ? JSON.parse(existing.content) : {};
+        if (typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)) {
+          existingSettings = parsed as Record<string, unknown>;
+        }
+      } catch {
+        existingSettings = {};
+      }
+      const content = `${JSON.stringify({ ...existingSettings, resumeUrl: resume_url }, null, 2)}\n`;
       const commit = await writeFile({
         token: owner.token,
         path: SETTINGS_PATH,

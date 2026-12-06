@@ -10,16 +10,16 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }: C
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
-      className={cn("p-3", className)}
+      className={cn("p-2 sm:p-3", className)}
       classNames={{
         months: "flex w-full flex-col gap-4",
         month: "w-full space-y-3",
-        caption: "flex justify-center pt-1 relative items-center h-9",
-        caption_label: "text-sm font-medium tracking-tight",
+        caption: "relative flex h-10 items-center justify-center pt-1",
+        caption_label: "text-sm font-medium",
         nav: "space-x-1 flex items-center",
         nav_button: cn(
           "inline-flex h-7 w-7 items-center justify-center rounded-md border border-border/60 bg-background/60 text-muted-foreground",
-          "transition-colors hover:border-foreground/30 hover:text-foreground",
+          "transition-colors duration-150 hover:border-foreground/30 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         ),
         nav_button_previous: "absolute left-2",
         nav_button_next: "absolute right-2",
@@ -30,7 +30,7 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }: C
         cell: "relative h-9 w-full text-center text-sm p-0 focus-within:relative focus-within:z-20",
         day: cn(
           "mx-auto inline-flex h-8 w-8 items-center justify-center rounded-md font-normal text-foreground",
-          "transition-colors hover:bg-surface-1 aria-selected:opacity-100",
+          "transition-colors duration-150 hover:bg-surface-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-selected:opacity-100",
         ),
         day_range_end: "day-range-end",
         day_selected:

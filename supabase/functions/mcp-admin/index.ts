@@ -2096,7 +2096,16 @@ var site_resume_update_default = defineTool27({
       });
     }
     const existing = await readFile(owner.token, SETTINGS_PATH);
-    const content = `${JSON.stringify({ resumeUrl: resume_url }, null, 2)}
+    let existingSettings = {};
+    try {
+      const parsed = existing ? JSON.parse(existing.content) : {};
+      if (typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)) {
+        existingSettings = parsed;
+      }
+    } catch {
+      existingSettings = {};
+    }
+    const content = `${JSON.stringify({ ...existingSettings, resumeUrl: resume_url }, null, 2)}
 `;
     const commit = await writeFile({
       token: owner.token,
