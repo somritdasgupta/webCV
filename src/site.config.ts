@@ -27,7 +27,7 @@ export const SITE = {
   shortName: "Somrit",
   title: "Somrit Dasgupta — Engineer x Extraordinaire",
   description:
-    "Personal site of Somrit Dasgupta. Blogs, contributions and live activities from GitHub.",
+    "Personal site of Somrit Dasgupta. Notes, contributions, and live activity from GitHub.",
   locale: "en_US",
   twitterHandle: "@kitsomrit",
   ogImage: "/og.png",
@@ -37,7 +37,7 @@ export const SITE = {
 export const AUTHOR = {
   name: "Somrit Dasgupta",
   role: "Engineer, Hobbyist",
-  bio: "I build software, write about what I learn, and ship in public — much of it open source.",
+  bio: "I build software, share notes on what I learn, and ship in public — much of it open source.",
   email: "hello@somritdasgupta.in",
   links: {
     github: "https://github.com/somritdasgupta",
@@ -72,12 +72,12 @@ export const GITHUB = {
 
 export const NAV = [
   { href: "/", label: "about" },
-  { href: "/blog", label: "blog" },
+  { href: "/notes", label: "notes" },
   { href: "/activity", label: "activity" },
 ] as const;
 
 /**
- * Admin / writing UI config.
+ * Admin / notes editor config.
  * GitHub OAuth Device Flow — client_id is PUBLIC and safe to ship in code.
  *
  * Setup (one-time):
@@ -87,7 +87,7 @@ export const NAV = [
  *   4. Enable "Device Flow" in the app settings
  *   5. Paste the Client ID below.
  *
- * The repo info is where new posts get committed.
+ * The repo info is where new notes get committed.
  */
 export const ADMIN = {
   /** GitHub OAuth App Client ID (public, safe to commit). */

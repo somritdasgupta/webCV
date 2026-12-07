@@ -7,7 +7,7 @@ import InstallOptions from "@/features/mcp/setup/components/install-options";
 import type { ConnectionMode } from "@/features/mcp/setup/services/install-config";
 
 const APPROVAL_STEPS = [
-  { label: "Preview", detail: "Review the proposed post or edit first." },
+  { label: "Preview", detail: "Review the proposed note or edit first." },
   { label: "Approve", detail: "Confirm the request through GitHub when prompted." },
   { label: "Verify", detail: "Your assistant checks the saved result." },
 ];
@@ -20,15 +20,12 @@ export default function Connect() {
     <div className="w-full min-w-0 px-4 pb-16 sm:px-6 sm:pb-20 lg:px-8">
       <Seo
         title="MCP connections"
-        description="Connect an assistant to read Somrit Dasgupta’s public writing or manage site content with owner approval."
+        description="Connect an assistant to read Somrit Dasgupta’s public notes or manage site content with owner approval."
         path="/mcp"
       />
 
       <div className="mx-auto w-full max-w-5xl min-w-0">
-        <header className="flex flex-col gap-5 border-b border-border/60 pb-6 pt-7 sm:pb-8 sm:pt-10 md:flex-row md:items-end md:justify-between md:gap-8">
-          <h1 className="min-w-0 max-w-3xl text-balance font-serif text-4xl leading-[1.08] text-foreground sm:text-5xl">
-            Bring the site into your assistant.
-          </h1>
+        <header className="flex flex-col gap-5 border-b border-border/60 pb-6 pt-7 sm:pb-8 sm:pt-10 md:flex-row md:items-end md:justify-end md:gap-8">
           <Tabs
             value={mode}
             onValueChange={(value) => setMode(value === "admin" ? "admin" : "reader")}

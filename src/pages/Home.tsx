@@ -72,7 +72,7 @@ const Home = () => {
       publisher: { "@id": `${SITE.BASE_URL}/#person` },
       potentialAction: {
         "@type": "SearchAction",
-        target: { "@type": "EntryPoint", urlTemplate: `${SITE.BASE_URL}/blog?q={search_term_string}` },
+      target: { "@type": "EntryPoint", urlTemplate: `${SITE.BASE_URL}/notes?q={search_term_string}` },
         "query-input": "required name=search_term_string",
       },
     },
@@ -82,7 +82,7 @@ const Home = () => {
       name: "Site sections",
       itemListElement: [
         { "@type": "SiteNavigationElement", position: 1, name: "About", url: `${SITE.BASE_URL}/` },
-        { "@type": "SiteNavigationElement", position: 2, name: "Blog", url: `${SITE.BASE_URL}/blog` },
+        { "@type": "SiteNavigationElement", position: 2, name: "Notes", url: `${SITE.BASE_URL}/notes` },
         { "@type": "SiteNavigationElement", position: 3, name: "Activity", url: `${SITE.BASE_URL}/activity` },
         { "@type": "SiteNavigationElement", position: 4, name: "CV", url: `${SITE.BASE_URL}/cv` },
       ],
@@ -98,10 +98,7 @@ const Home = () => {
         <div className="grid items-start gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
           {/* Left: greeting */}
           <div className="min-w-0">
-            <p className="mb-5 font-mono text-[11px] tracking-[0.12em] uppercase text-muted-foreground">
-              Engineer, Hobbyist, Discerning
-            </p>
-            <h1 className="fluid-h1 font-serif text-balance">
+            <h1 className="fluid-h1 font-serif font-bold text-balance">
               Hi, I'm{" "}
               <span className="bg-gradient-to-br from-foreground to-foreground/70 bg-clip-text text-transparent">
                 {AUTHOR.name.split(" ")[0]}
@@ -115,10 +112,10 @@ const Home = () => {
 
             <div className="mt-10 flex flex-wrap items-center gap-3">
               <Link
-                to="/blog"
+                to="/notes"
                 className="group inline-flex items-center gap-1.5 rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-all duration-300 ease-out-expo hover:gap-2.5"
               >
-                Read the blog
+                Read the notes
                 <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </Link>
               <Link
@@ -219,25 +216,25 @@ const Home = () => {
         </div>
       </section>
 
-      {/* Recent posts — full width band, no sidebar */}
+      {/* Recent notes — full width band, no sidebar */}
       {recent.length > 0 && (
         <section className="container-wide border-t border-border/60 pt-12 pb-28 sm:pt-16">
           <div className="mb-6 flex items-end justify-between gap-4">
             <h2 className="font-mono text-[11px] uppercase tracking-[0.24em] text-muted-foreground">
-              recent writing
+              recent notes
             </h2>
             <Link
-              to="/blog"
+              to="/notes"
               className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground transition-colors hover:text-foreground"
             >
-              all posts →
+              all notes →
             </Link>
           </div>
           <ul className="divide-y divide-border border-y border-border">
             {recent.map((p) => (
               <li key={p.slug}>
                 <Link
-                  to={`/blog/${p.slug}`}
+                  to={`/notes/${p.slug}`}
                   className="group relative grid grid-cols-[1fr_auto] items-baseline gap-4 py-6 pl-4 pr-2 -mx-2 rounded-md transition-colors hover:bg-surface-1/60 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto] sm:gap-8 sm:pl-5 before:absolute before:left-0 before:top-1/2 before:h-6 before:w-[2px] before:-translate-y-1/2 before:rounded-r-full before:bg-accent before:opacity-0 before:transition-opacity group-hover:before:opacity-100"
                 >
                   <h3 className="font-serif text-xl leading-tight tracking-tight transition-colors group-hover:text-accent sm:text-2xl">

@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en", { month: "long", day: "numeric", year: "numeric" });
 
-const BlogIndex = () => {
+const NotesIndex = () => {
   const posts = getPostMeta();
   const [query, setQuery] = useState("");
   const [activeTag, setActiveTag] = useState<string | null>(null);
@@ -36,16 +36,15 @@ const BlogIndex = () => {
   return (
     <>
       <Seo
-        title="Blog"
-        description="Notes on engineering, tools, and the things I'm building."
-        path="/blog"
+        title="Notes"
+        description="Notes on engineering, tools, and things I’m exploring."
+        path="/notes"
       />
 
       <section className="container-wide pt-12 pb-8 sm:pt-20">
-        <p className="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">Writing</p>
-        <h1 className="fluid-h1 font-serif">Blog.</h1>
+        <h1 className="fluid-h1 font-serif">Notes.</h1>
         <p className="mt-4 max-w-2xl text-muted-foreground">
-          Notes, write-ups, and work-in-progress ideas. {posts.length} {posts.length === 1 ? "post" : "posts"} so far.
+          Short notes, essays, and work-in-progress ideas. {posts.length} {posts.length === 1 ? "note" : "notes"} so far.
         </p>
       </section>
 
@@ -58,7 +57,7 @@ const BlogIndex = () => {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search posts…"
+              placeholder="Search notes…"
               className="h-11 w-full rounded-md border border-border bg-background pl-10 pr-9 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-foreground/40"
             />
             {query && (
@@ -110,7 +109,7 @@ const BlogIndex = () => {
         {filtered.length === 0 ? (
           <div className="rounded-xl border border-dashed border-border bg-surface-1/30 px-6 py-12 text-center">
             <p className="text-sm text-muted-foreground">
-              No posts match your filters.
+              No notes match your filters.
             </p>
             <button
               type="button"
@@ -124,7 +123,7 @@ const BlogIndex = () => {
             </button>
           </div>
         ) : (
-          <PostsByYear posts={filtered} />
+          <NotesByYear posts={filtered} />
         )}
       </section>
     </>
@@ -132,7 +131,7 @@ const BlogIndex = () => {
 };
 
 /** Group posts by year and render each group with a year header + cards. */
-const PostsByYear = ({
+const NotesByYear = ({
   posts,
 }: {
   posts: ReturnType<typeof getPostMeta>;
@@ -156,7 +155,7 @@ const PostsByYear = ({
           <div className="mb-5 flex items-baseline gap-3">
             <h2 className="font-serif text-3xl tracking-tight sm:text-4xl">{year}</h2>
             <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
-              {items.length} {items.length === 1 ? "post" : "posts"}
+              {items.length} {items.length === 1 ? "note" : "notes"}
             </span>
             <span aria-hidden className="h-px flex-1 bg-border" />
           </div>
@@ -165,7 +164,7 @@ const PostsByYear = ({
             {items.map((p) => (
               <li key={p.slug}>
                 <Link
-                  to={`/blog/${p.slug}`}
+                  to={`/notes/${p.slug}`}
                   className={cn(
                     "group relative block rounded-xl border border-border/60 bg-surface-1/30 px-4 py-4 sm:px-5 sm:py-5",
                     "transition-all duration-300 ease-out-expo",
@@ -218,4 +217,4 @@ const PostsByYear = ({
   );
 };
 
-export default BlogIndex;
+export default NotesIndex;

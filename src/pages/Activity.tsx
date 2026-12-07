@@ -280,7 +280,6 @@ const Activity = () => {
       />
 
       <section className="container-wide pt-12 pb-10 sm:pt-20">
-        <p className="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">Building</p>
         <h1 className="fluid-h1 font-serif">
           Projects & activity.
         </h1>

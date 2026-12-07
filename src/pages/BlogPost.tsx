@@ -8,7 +8,7 @@ import { mdxComponents } from "@/components/mdx/mdxComponents";
 import { AUTHOR, SITE, absUrl } from "@/site.config";
 import { ArrowLeft, ArrowRight, ArrowUp, Check, Copy, List, FileJson, Rss } from "lucide-react";
 import { cn } from "@/lib/utils";
-import "./BlogPost.css";
+import "./NotePage.css";
 
 interface TocItem {
   id: string;
@@ -26,7 +26,7 @@ const slugify = (s: string) =>
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en", { month: "long", day: "numeric", year: "numeric" });
 
-const BlogPost = () => {
+const NotePage = () => {
   const { slug } = useParams<{ slug: string }>();
   const post = slug ? getPostBySlug(slug) : undefined;
   const [progress, setProgress] = useState(0);
@@ -134,7 +134,7 @@ const BlogPost = () => {
     return () => cleanups.forEach((fn) => fn());
   }, [slug, post]);
 
-  if (!post) return <Navigate to="/blog" replace />;
+  if (!post) return <Navigate to="/notes" replace />;
 
   const { Component, title, description, date, tags, readingTime } = post;
 
@@ -143,7 +143,7 @@ const BlogPost = () => {
   const idx = all.findIndex((p) => p.slug === post.slug);
   const newer = idx > 0 ? all[idx - 1] : null;
   const older = idx >= 0 && idx < all.length - 1 ? all[idx + 1] : null;
-  const postUrl = absUrl(`/blog/${post.slug}`);
+  const postUrl = absUrl(`/notes/${post.slug}`);
 
   const copyLink = async () => {
     await navigator.clipboard.writeText(postUrl);
@@ -202,7 +202,7 @@ const BlogPost = () => {
   const jsonLd = [
     {
       "@context": "https://schema.org",
-      "@type": "BlogPosting",
+      "@type": "Article",
       headline: title,
       description,
       datePublished: date,
@@ -220,9 +220,9 @@ const BlogPost = () => {
       },
       mainEntityOfPage: {
         "@type": "WebPage",
-        "@id": absUrl(`/blog/${post.slug}`),
+        "@id": absUrl(`/notes/${post.slug}`),
       },
-      url: absUrl(`/blog/${post.slug}`),
+      url: absUrl(`/notes/${post.slug}`),
       inLanguage: "en",
       keywords: post.tags?.join(", "),
     },
@@ -231,8 +231,8 @@ const BlogPost = () => {
       "@type": "BreadcrumbList",
       itemListElement: [
         { "@type": "ListItem", position: 1, name: "Home", item: SITE.BASE_URL },
-        { "@type": "ListItem", position: 2, name: "Blog", item: `${SITE.BASE_URL}/blog` },
-        { "@type": "ListItem", position: 3, name: title, item: absUrl(`/blog/${post.slug}`) },
+        { "@type": "ListItem", position: 2, name: "Notes", item: `${SITE.BASE_URL}/notes` },
+        { "@type": "ListItem", position: 3, name: title, item: absUrl(`/notes/${post.slug}`) },
       ],
     },
   ];
@@ -242,7 +242,7 @@ const BlogPost = () => {
       <Seo
         title={title}
         description={description}
-        path={`/blog/${post.slug}`}
+        path={`/notes/${post.slug}`}
         type="article"
         publishedTime={date}
         author={AUTHOR.name}
@@ -466,4 +466,4 @@ const BlogPost = () => {
   );
 };
 
-export default BlogPost;
+export default NotePage;
