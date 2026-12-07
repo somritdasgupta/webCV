@@ -15,10 +15,14 @@
  */
 const ENV_BASE_URL =
   (typeof import.meta !== "undefined" && import.meta.env?.VITE_SITE_URL) || "";
+const ENV_MCP_BASE_URL =
+  (typeof import.meta !== "undefined" && import.meta.env?.VITE_MCP_BASE_URL) || "";
 
 export const SITE = {
   /** Resolved at build time. Override with VITE_SITE_URL. NO trailing slash. */
   BASE_URL: (ENV_BASE_URL || "https://somrits-webcv.lovable.app").replace(/\/$/, ""),
+  /** Public domain that proxies the MCP routes to their hosted servers. */
+  MCP_BASE_URL: (ENV_MCP_BASE_URL || "https://somritdasgupta.in").replace(/\/$/, ""),
   name: "Somrit Dasgupta",
   shortName: "Somrit",
   title: "Somrit Dasgupta — Engineer x Extraordinaire",

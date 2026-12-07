@@ -26,13 +26,13 @@ export default function Connect() {
 
       <div className="mx-auto w-full max-w-5xl min-w-0">
         <header className="flex flex-col gap-5 border-b border-border/60 pb-6 pt-7 sm:pb-8 sm:pt-10 md:flex-row md:items-end md:justify-between md:gap-8">
-          <h1 className="max-w-3xl text-balance font-serif text-4xl leading-[1.08] text-foreground sm:text-5xl">
+          <h1 className="min-w-0 max-w-3xl text-balance font-serif text-4xl leading-[1.08] text-foreground sm:text-5xl">
             Bring the site into your assistant.
           </h1>
           <Tabs
             value={mode}
             onValueChange={(value) => setMode(value === "admin" ? "admin" : "reader")}
-            className="w-full shrink-0 md:w-[19rem]"
+            className="w-full shrink-0 md:w-[21.5rem]"
           >
             <TabsList className="grid h-auto w-full grid-cols-2 gap-1 rounded-lg bg-muted/70 p-1">
               <TabsTrigger value="reader" className="h-10 min-w-0 gap-2 rounded-md px-2 text-sm sm:px-3">

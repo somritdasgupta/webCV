@@ -3,3 +3,4 @@
 - Keep all MCP code under `src/features/mcp/`; Vite discovers one-file tools into separate reader/admin registries so extensions need no central list and public reads never inherit admin access.
 - Use `AnimatePresence` for pathname transitions in `SiteLayout`, keeping screens crossfaded and honoring reduced-motion preferences.
 - Keep editable appearance and resume values in `content/site.json`; the shared settings model drives both the admin editor and public site tokens so each stays in sync.
+- Build reader and owner MCP addresses from the public proxy base because the Lovable page host does not proxy MCP paths.

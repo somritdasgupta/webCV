@@ -5,8 +5,7 @@ import { NAV } from "@/site.config";
 import { cn } from "@/lib/utils";
 
 /**
- * Floating pill nav, centered, with mac traffic-light dots on the active item.
- * Left cluster: page links · Right cluster: MCP guide, CV download, theme.
+ * Left-aligned site navigation with a compact MCP action and theme control.
  */
 export const SiteNav = () => {
   return (
@@ -83,6 +82,7 @@ export const SiteNav = () => {
           <div className="ml-0.5">
             <ThemeToggle />
           </div>
+        </div>
         </div>
       </div>
     </header>

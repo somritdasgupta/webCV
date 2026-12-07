@@ -4,8 +4,10 @@
 - [x] Document the reusable MCP structure and verify registrations, tests, guide rendering, and current diagnostics.
 - [x] Fix stale imports that caused the preview build to fail on `src/lib/mcpClient`.
 - [x] Keep MCP tests within the reusable feature folder.
-- [ ] Left-align desktop and tablet navigation with the site content and soften its rounded corners.
-- [ ] Rework MCP reader/owner controls into a compact responsive row and show connection checks as a clear live terminal.
-- [ ] Add editor-controlled theme colors and solid/gradient mode, saved with shared site settings.
-- [ ] Refine calendar and component popup visuals, motion, keyboard behavior, and mobile layout.
-- [ ] Verify the MCP guide, theme save flow, calendar, and popups at phone, tablet, and desktop widths.
+- [x] Left-align desktop and tablet navigation with the site content and soften its rounded corners.
+- [x] Rework MCP reader/owner controls into a compact responsive row with live connection diagnostics.
+- [x] Route connection installs and checks through the verified public MCP proxy domain.
+- [x] Add editor-controlled theme colors and solid/gradient mode, saved with shared site settings.
+- [x] Refine the responsive calendar and component picker using stable, non-scaling popup surfaces.
+- [x] Verify MCP guide layout at 375, 768, and 1280 pixels; reader and owner endpoints both advertise their tools.
+- [ ] Verify editor theme save and popup interactions in an authorized GitHub session; approval is required for editor access.
