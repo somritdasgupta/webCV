@@ -43,9 +43,6 @@ const NotesIndex = () => {
 
       <section className="container-wide pt-12 pb-8 sm:pt-20">
         <h1 className="fluid-h1 font-serif">Notes.</h1>
-        <p className="mt-4 max-w-2xl text-muted-foreground">
-          Short notes, essays, and work-in-progress ideas. {posts.length} {posts.length === 1 ? "note" : "notes"} so far.
-        </p>
       </section>
 
       {/* Search + tag filters */}

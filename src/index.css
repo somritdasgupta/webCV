@@ -153,6 +153,11 @@
   html {
     @apply bg-background;
   }
+  @media (min-width: 768px) {
+    html {
+      font-size: 80%;
+    }
+  }
   body {
     @apply text-foreground font-sans;
     background: transparent;

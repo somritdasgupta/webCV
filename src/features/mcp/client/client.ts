@@ -50,6 +50,15 @@ export interface McpProgressEvent {
   status: "running" | "passed" | "failed" | "warning";
   detail: string;
   elapsedMs?: number;
+  kind?: "command" | "response" | "detail";
+}
+
+interface RpcResponseMeta {
+  status: number;
+  statusText: string;
+  contentType: string;
+  bodyLength: number;
+  hasSession: boolean;
 }
 
 interface RpcOk<T> {
@@ -84,7 +93,11 @@ async function rpc<T>(
   endpoint: string,
   method: string,
   params: unknown,
-  opts: { sessionId?: string | null; notification?: boolean } = {},
+  opts: {
+    sessionId?: string | null;
+    notification?: boolean;
+    onResponse?: (response: RpcResponseMeta) => void;
+  } = {},
 ): Promise<RpcOk<T>> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), DEFAULT_TIMEOUT_MS);
@@ -104,9 +117,16 @@ async function rpc<T>(
 
     const sessionId = res.headers.get("mcp-session-id") ?? opts.sessionId ?? null;
     const text = await res.text();
+    opts.onResponse?.({
+      status: res.status,
+      statusText: res.statusText,
+      contentType: res.headers.get("content-type") ?? "",
+      bodyLength: text.length,
+      hasSession: Boolean(res.headers.get("mcp-session-id")),
+    });
 
     if (!res.ok) {
-      throw new Error(`HTTP ${res.status} ${res.statusText}${text ? ` — ${text.slice(0, 200)}` : ""}`);
+      throw new Error(`HTTP ${res.status} ${res.statusText || "request failed"}`);
     }
     if (opts.notification) return { result: undefined as T, sessionId };
 
@@ -135,6 +155,15 @@ const step = (
   started: number,
 ): McpCheckStep => ({ id, label, ok, detail, ms: Math.round(performance.now() - started) });
 
+const endpointTarget = (endpoint: string): string => {
+  try {
+    const url = new URL(endpoint);
+    return `${url.origin}${url.pathname}`;
+  } catch {
+    return endpoint;
+  }
+};
+
 /**
  * Full health check: reachability -> initialize handshake -> tools/list.
  * Never throws; always resolves with a structured report.
@@ -149,68 +178,131 @@ export async function runMcpHealthCheck(
   let instructions: string | undefined;
   let tools: McpToolInfo[] = [];
   let sessionId: string | null = null;
+  let initializeResponse: RpcResponseMeta | undefined;
   const report = (event: McpProgressEvent) => onProgress?.(event);
+  const target = endpointTarget(endpoint);
+  const reportResponse = (operation: string, started: number) => (response: RpcResponseMeta) => {
+    report({
+      stage: "HTTP",
+      status: response.status >= 200 && response.status < 300 ? "passed" : "failed",
+      kind: "response",
+      detail: `${operation}: HTTP ${response.status}${response.statusText ? ` ${response.statusText}` : ""} · ${response.contentType || "no content type"} · ${response.bodyLength} response chars · ${response.hasSession ? "session header present" : "no session header"}`,
+      elapsedMs: Math.round(performance.now() - started),
+    });
+  };
 
-  // 1 + 2: initialize doubles as the reachability probe.
+  // The actual initialize request is both the reachability probe and protocol handshake.
   const tInit = performance.now();
-  report({ stage: "Endpoint", status: "running", detail: `Sending initialize · protocol ${PROTOCOL_VERSION}` });
-  report({ stage: "Handshake", status: "running", detail: "Negotiating server capabilities" });
+  report({
+    stage: "INITIALIZE",
+    status: "running",
+    kind: "command",
+    detail: `POST ${target} · initialize · protocol ${PROTOCOL_VERSION}`,
+  });
   try {
     const { result, sessionId: sid } = await rpc<{
       protocolVersion?: string;
       serverInfo?: McpServerInfo;
+      capabilities?: Record<string, unknown>;
       instructions?: string;
     }>(endpoint, "initialize", {
       protocolVersion: PROTOCOL_VERSION,
       capabilities: {},
       clientInfo: { name: "webcv-connect-page", version: "1.0.0" },
-    });
+    }, { onResponse: (response) => {
+      initializeResponse = response;
+      reportResponse("initialize", tInit)(response);
+    } });
     sessionId = sid;
     server = result?.serverInfo;
     instructions = result?.instructions;
-    report({ stage: "Endpoint", status: "passed", detail: "MCP endpoint responded", elapsedMs: Math.round(performance.now() - tInit) });
+    if (!result?.protocolVersion || !server?.name) {
+      throw new Error("Initialize response is missing the negotiated protocol or server identity");
+    }
+    if (result.protocolVersion !== PROTOCOL_VERSION) {
+      throw new Error(`Server negotiated ${result.protocolVersion}; expected ${PROTOCOL_VERSION}`);
+    }
     report({
-      stage: "Handshake",
+      stage: "SERVER",
       status: "passed",
-      detail: `${server?.title ?? server?.name ?? "server"} · protocol ${result?.protocolVersion ?? PROTOCOL_VERSION}`,
+      kind: "detail",
+      detail: `${server.title ?? server.name} v${server.version ?? "unknown"} · protocol ${result.protocolVersion} · capabilities: ${Object.keys(result.capabilities ?? {}).join(", ") || "none reported"} · server instructions: ${instructions ? `${instructions.length} chars` : "none"}`,
       elapsedMs: Math.round(performance.now() - tInit),
     });
-    steps.push(step("reachable", "Endpoint reachable", true, "HTTP 200", tInit));
+    steps.push(step("reachable", "Endpoint reachable", true, `HTTP ${initializeResponse?.status ?? 200}`, tInit));
     steps.push(
       step(
         "initialize",
         "Handshake",
         true,
-        `${server?.title ?? server?.name ?? "server"} v${server?.version ?? "?"} · protocol ${result?.protocolVersion ?? PROTOCOL_VERSION}`,
+        `${server.name} v${server.version ?? "unknown"} · protocol ${result.protocolVersion}`,
         tInit,
       ),
     );
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
-    const network = /Failed to fetch|NetworkError|timed out/i.test(msg);
-    report({ stage: "Endpoint", status: network ? "failed" : "passed", detail: network ? msg : "HTTP response received", elapsedMs: Math.round(performance.now() - tInit) });
-    report({ stage: "Handshake", status: "failed", detail: msg, elapsedMs: Math.round(performance.now() - tInit) });
-    steps.push(step("reachable", "Endpoint reachable", !network, network ? msg : "HTTP reached", tInit));
+    const endpointReached = Boolean(initializeResponse);
+    report({
+      stage: "INITIALIZE",
+      status: "failed",
+      kind: "detail",
+      detail: msg,
+      elapsedMs: Math.round(performance.now() - tInit),
+    });
+    steps.push(step(
+      "reachable",
+      "Endpoint reachable",
+      endpointReached,
+      endpointReached ? `HTTP ${initializeResponse?.status} received` : msg,
+      tInit,
+    ));
     steps.push(step("initialize", "Handshake", false, msg, tInit));
     return { ok: false, steps, tools, totalMs: Math.round(performance.now() - t0) };
   }
 
-  // Notify the server the handshake completed (ignore transport-level noise).
+  // Confirm the session before requesting the server's real tool catalogue.
   report({ stage: "Session", status: "running", detail: "Sending initialized notification" });
+  const tSession = performance.now();
+  report({
+    stage: "NOTIFY",
+    status: "running",
+    kind: "command",
+    detail: `POST ${target} · notifications/initialized`,
+  });
   try {
-    await rpc(endpoint, "notifications/initialized", {}, { sessionId, notification: true });
-    report({ stage: "Session", status: "passed", detail: "Initialization confirmed" });
-  } catch {
-    report({ stage: "Session", status: "warning", detail: "Notification unavailable; continuing with tool discovery" });
+    await rpc(endpoint, "notifications/initialized", {}, {
+      sessionId,
+      notification: true,
+      onResponse: reportResponse("initialized notification", tSession),
+    });
+    report({ stage: "SESSION", status: "passed", kind: "detail", detail: "Initialization notification accepted by the endpoint" });
+  } catch (e) {
+    const message = e instanceof Error ? e.message : String(e);
+    report({ stage: "SESSION", status: "warning", kind: "detail", detail: `${message}; continuing to tool discovery` });
   }
 
   // 3: tool discovery.
   const tTools = performance.now();
-  report({ stage: "Tools", status: "running", detail: "Requesting tools/list" });
+  report({
+    stage: "TOOLS",
+    status: "running",
+    kind: "command",
+    detail: `POST ${target} · tools/list`,
+  });
   try {
-    const { result } = await rpc<{ tools?: McpToolInfo[] }>(endpoint, "tools/list", {}, { sessionId });
+    const { result } = await rpc<{ tools?: McpToolInfo[] }>(endpoint, "tools/list", {}, {
+      sessionId,
+      onResponse: reportResponse("tools/list", tTools),
+    });
     tools = result?.tools ?? [];
-    report({ stage: "Tools", status: tools.length > 0 ? "passed" : "failed", detail: `${tools.length} tool${tools.length === 1 ? "" : "s"} advertised`, elapsedMs: Math.round(performance.now() - tTools) });
+    const names = tools.map((tool) => tool.name).join(", ") || "no tool names returned";
+    report({
+      stage: "TOOLS",
+      status: tools.length > 0 ? "passed" : "failed",
+      kind: "detail",
+      detail: `${tools.length} advertised: ${names}`,
+      elapsedMs: Math.round(performance.now() - tTools),
+    });
     steps.push(
       step("tools", "Tool discovery", tools.length > 0, `${tools.length} tool${tools.length === 1 ? "" : "s"} advertised`, tTools),
     );

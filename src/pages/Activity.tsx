@@ -283,9 +283,6 @@ const Activity = () => {
         <h1 className="fluid-h1 font-serif">
           Projects & activity.
         </h1>
-        <p className="mt-4 max-w-2xl text-muted-foreground">
-          Pulled live from GitHub. Filtered to the repos I actually care about.
-        </p>
       </section>
 
       <section className="container-wide pb-24">
