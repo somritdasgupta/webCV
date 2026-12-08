@@ -1,3 +1,8 @@
 {
-  "resumeUrl": "https://rxresu.me/somritdasgupta/somrits-resume"
+  "resumeUrl": "https://rxresu.me/somritdasgupta/somrits-resume",
+  "theme": {
+    "mode": "solid",
+    "primary": "#e87745",
+    "secondary": "#9451d6"
+  }
 }
