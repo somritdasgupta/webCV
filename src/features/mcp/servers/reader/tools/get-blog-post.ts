@@ -1,5 +1,7 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
+import { parseFrontmatter } from "../../../shared/mdx";
+import { isPublishedPost } from "../public-post";
 
 const REPO = "somritdasgupta/webCV";
 const DIR = "content/blog";
@@ -27,6 +29,14 @@ export default defineTool({
       };
     }
     const text = await res.text();
+    const { data } = parseFrontmatter(text);
+    if (!isPublishedPost(data)) {
+      return {
+        content: [{ type: "text", text: `Post not found or not published: ${safe}` }],
+        isError: true,
+      };
+    }
+
     return {
       content: [{ type: "text", text }],
       structuredContent: {

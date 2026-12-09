@@ -1,6 +1,7 @@
 import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
 import { parseFrontmatter } from "../../../shared/mdx";
+import { isPublishedPost } from "../public-post";
 
 const REPO = "somritdasgupta/webCV";
 const DIR = "content/blog";
@@ -40,10 +41,10 @@ export default defineTool({
       mdx.map(async (f) => {
         if (!f.download_url) return null;
         const raw = await fetch(f.download_url).then((r) => (r.ok ? r.text() : ""));
+        if (!raw) return null;
         const fm = parseFrontmatter(raw).data as Record<string, unknown>;
-        if (fm.draft === true) return null;
+        if (!isPublishedPost(fm)) return null;
         const date = typeof fm.date === "string" ? fm.date : "";
-        if (date && date > new Date().toISOString().slice(0, 10)) return null;
         return {
           slug: f.name.replace(/\.mdx$/, "").toLowerCase(),
           title: String(fm.title ?? f.name),
